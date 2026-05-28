@@ -1,0 +1,53 @@
+
+---
+
+## `preuves/providers/exported_providers.txt`
+
+```txt
+Analyse des Content Providers exportés avec Drozer
+=================================================
+
+Application analysée :
+- Package : com.android.insecurebankv2
+- Nom de l’application : InsecureBankv2
+- Outil utilisé : Drozer
+
+Commandes exécutées :
+run app.provider.info -a com.android.insecurebankv2
+run scanner.provider.finduris -a com.android.insecurebankv2
+
+Provider détecté :
+
+1. com.android.insecurebankv2.TrackUserContentProvider
+   Authority : com.android.insecurebankv2.TrackUserContentProvider
+   État d’exportation : exporté
+   Read Permission : null
+   Write Permission : null
+   Multiprocess Allowed : False
+   Grant URI Permissions : False
+
+URIs identifiées par Drozer :
+content://com.android.insecurebankv2.TrackUserContentProvider/trackerusers/
+content://com.android.insecurebankv2.TrackUserContentProvider/trackerusers
+
+Évaluation :
+Le Content Provider TrackUserContentProvider est exporté.
+Il n’utilise aucune permission de lecture ou d’écriture.
+Drozer a également identifié des URIs accessibles liées au chemin trackerusers.
+
+Risques identifiés :
+- Lecture potentielle de données exposées par le provider.
+- Modification potentielle de données si le provider autorise l’écriture.
+- Énumération des chemins internes du provider.
+- Exposition possible de données liées aux utilisateurs.
+
+Référence au manifest :
+Le manifest indique que le provider est exporté :
+
+<provider
+    android:name="com.android.insecurebankv2.TrackUserContentProvider"
+    android:exported="true"
+    android:authorities="com.android.insecurebankv2.TrackUserContentProvider" />
+
+Conclusion :
+Le Content Provider est le composant le plus sensible identifié. Il est exporté sans permission de lecture ni d’écriture, et des URIs accessibles ont été identifiées.

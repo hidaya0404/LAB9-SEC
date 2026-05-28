@@ -1,0 +1,50 @@
+
+---
+
+## `preuves/receivers/exported_receivers.txt`
+
+```txt
+Analyse des Broadcast Receivers exportés avec Drozer
+===================================================
+
+Application analysée :
+- Package : com.android.insecurebankv2
+- Nom de l’application : InsecureBankv2
+- Outil utilisé : Drozer
+
+Commande exécutée :
+run app.broadcast.info -a com.android.insecurebankv2
+
+Résultat observé :
+Un Broadcast Receiver exporté a été identifié.
+
+Receiver détecté :
+
+1. com.android.insecurebankv2.MyBroadCastReceiver
+   État d’exportation : exporté
+   Permission : null
+   Protection en place : aucune permission déclarée
+   Action associée : theBroadcast
+
+Évaluation :
+Le receiver MyBroadCastReceiver est exporté et peut recevoir une action nommée theBroadcast.
+
+Risques identifiés :
+- Une autre application peut potentiellement envoyer un broadcast vers ce receiver.
+- Le receiver peut être déclenché sans permission.
+- Si le code interne exécute une action sensible, cette action peut être déclenchée de manière non autorisée.
+
+Référence au manifest :
+Le manifest indique que le receiver est exporté :
+
+<receiver
+    android:name="com.android.insecurebankv2.MyBroadCastReceiver"
+    android:exported="true">
+
+    <intent-filter>
+        <action android:name="theBroadcast" />
+    </intent-filter>
+</receiver>
+
+Conclusion :
+Le Broadcast Receiver exposé représente un point d’entrée externe. Il doit être rendu non exporté ou protégé par une permission personnalisée.

@@ -1,0 +1,37 @@
+
+---
+
+## `preuves/services/exported_services.txt`
+
+```txt
+Analyse des services exportés avec Drozer
+========================================
+
+Application analysée :
+- Package : com.android.insecurebankv2
+- Nom de l’application : InsecureBankv2
+- Outil utilisé : Drozer
+
+Commande exécutée :
+run app.service.info -a com.android.insecurebankv2
+
+Résultat observé :
+No exported services.
+
+Composants identifiés :
+Aucun service exporté n’a été détecté.
+
+État d’exportation :
+Aucun service accessible depuis l’extérieur selon Drozer.
+
+Protections en place :
+Aucune protection particulière n’est nécessaire pour un service exporté, car aucun service exporté n’a été identifié.
+
+Risques identifiés :
+Aucun risque direct lié aux services exportés n’a été observé.
+
+Référence au manifest :
+Aucun service exporté n’a été relevé dans les résultats Drozer fournis.
+
+Conclusion :
+Aucun service exporté n’a été détecté. Ce résultat est positif, car il réduit la surface d’attaque de l’application.

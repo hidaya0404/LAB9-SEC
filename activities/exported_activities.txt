@@ -1,0 +1,53 @@
+Analyse des activités exportées avec Drozer
+ ========================================== 
+ Application analysée : 
+ - Package : com.android.insecurebankv2 
+ - Nom de l’application : InsecureBankv2 
+ - Outil utilisé : Drozer
+ 
+  Commande exécutée :
+   run app.activity.info -a com.android.insecurebankv2 
+   Résultat observé :
+    Package: com.android.insecurebankv2 
+    Activités détectées :
+     1. com.android.insecurebankv2.LoginActivity
+       Permission: null
+       État d’exportation : accessible selon Drozer
+       Protection en place : aucune permission déclarée 
+
+     2. com.android.insecurebankv2.PostLogin
+      Permission: null
+       État d’exportation : exportée
+        Protection en place : aucune permission déclarée
+
+     3. com.android.insecurebankv2.DoTransfer
+      Permission: null
+       État d’exportation : exportée
+        Protection en place : aucune permission déclarée 
+
+    4. com.android.insecurebankv2.ViewStatement
+        Permission: null
+        État d’exportation : exportée 
+        Protection en place : aucune permission déclarée 
+        
+    5. com.android.insecurebankv2.ChangePassword
+        Permission: null 
+        État d’exportation : exportée 
+        Protection en place : aucune permission déclarée 
+        
+    Analyse :
+     Drozer a identifié plusieurs activités accessibles dans l’application InsecureBankv2. 
+     Les composants les plus sensibles sont DoTransfer, ViewStatement et ChangePassword, car ils correspondent à des fonctionnalités critiques dans une application bancaire. 
+     
+    Risques identifiés : 
+    - Appel direct possible d’activités depuis une autre application ou via ADB. 
+    - Contournement possible du flux normal de navigation. 
+    - Accès direct potentiel à des fonctionnalités sensibles. 
+    - Absence de permission Android pour limiter l’accès. 
+    
+    Référence au code source / manifest : 
+    Les activités PostLogin, DoTransfer, ViewStatement et ChangePassword apparaissent avec l’attribut exported="true" dans le manifest. 
+    
+    Conclusion :
+    Les activités exposées augmentent la surface d’attaque de l’application. 
+    Elles doivent être protégées ou rendues non exportées si elles ne sont pas destinées à être appelées depuis l’extérieur.

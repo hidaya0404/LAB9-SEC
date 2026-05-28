@@ -1,0 +1,48 @@
+## Section Triage
+
+Le tableau suivant présente la priorisation des vulnérabilités identifiées à partir des résultats Drozer obtenus sur l’application `com.android.insecurebankv2`.
+
+| ID  | Composant                                             | Vulnérabilité                                                     | Confiance | Sévérité | Impact                                                                                    | Recommandation                                                                                                                  | Statut       |
+| --- | ----------------------------------------------------- | ----------------------------------------------------------------- | --------- | -------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| V1  | `com.android.insecurebankv2.LoginActivity`            | Activité accessible sans permission spécifique                    | Élevée    | Moyenne  | Exposition du point d’entrée principal de l’application                                   | Vérifier que seule l’activité principale nécessaire reste accessible et contrôler strictement l’authentification                | À surveiller |
+| V2  | `com.android.insecurebankv2.PostLogin`                | Activité exportée sans protection                                 | Élevée    | Moyenne  | Accès direct possible à un écran normalement accessible après authentification            | Définir `android:exported="false"` si l’activité est interne et vérifier la session utilisateur côté code                       | À corriger   |
+| V3  | `com.android.insecurebankv2.DoTransfer`               | Activité sensible exportée sans permission                        | Élevée    | Élevée   | Accès direct potentiel à une fonctionnalité de transfert                                  | Définir `android:exported="false"` et ajouter un contrôle d’authentification/session avant toute opération                      | À corriger   |
+| V4  | `com.android.insecurebankv2.ViewStatement`            | Activité sensible exportée sans permission                        | Élevée    | Élevée   | Accès direct potentiel aux relevés ou informations bancaires                              | Définir `android:exported="false"` et vérifier l’autorisation utilisateur avant l’affichage des données                         | À corriger   |
+| V5  | `com.android.insecurebankv2.ChangePassword`           | Activité sensible exportée sans permission                        | Élevée    | Élevée   | Accès direct potentiel à la fonctionnalité de changement de mot de passe                  | Définir `android:exported="false"` et imposer une authentification forte avant modification du mot de passe                     | À corriger   |
+| V6  | `com.android.insecurebankv2.TrackUserContentProvider` | Content Provider exporté sans permission de lecture ni d’écriture | Élevée    | Critique | Fuite, lecture ou modification potentielle de données utilisateur via des URI accessibles | Ajouter `android:readPermission` et `android:writePermission`, ou définir `android:exported="false"` si le provider est interne | À corriger   |
+| V7  | `com.android.insecurebankv2.MyBroadCastReceiver`      | Broadcast Receiver exporté sans permission                        | Élevée    | Moyenne  | Déclenchement externe possible du receiver via l’action `theBroadcast`                    | Définir `android:exported="false"` ou protéger le receiver avec une permission personnalisée                                    | À corriger   |
+| V8  | `AndroidManifest.xml`                                 | Application déclarée avec `android:debuggable="true"`             | Élevée    | Moyenne  | Facilite le débogage, l’analyse dynamique et les tests non autorisés en production        | Désactiver le mode debug dans les builds de production                                                                          | À corriger   |
+| V9  | `AndroidManifest.xml`                                 | Sauvegarde activée avec `android:allowBackup="true"`              | Élevée    | Moyenne  | Risque d’extraction de données applicatives via mécanismes de sauvegarde                  | Définir `android:allowBackup="false"` pour une application sensible                                                             | À corriger   |
+| V10 | Services Android                                      | Aucun service exporté détecté                                     | Élevée    | Faible   | Aucun risque direct identifié sur les services exportés                                   | Maintenir les services internes avec `android:exported="false"`                                                                 | Accepté      |
+
+### Légende
+
+* **Confiance** : degré de certitude de la découverte selon les résultats Drozer.
+
+  * Faible : résultat incertain ou nécessitant confirmation.
+  * Moyenne : résultat probable mais dépendant du comportement du code.
+  * Élevée : résultat confirmé par Drozer ou par le manifest.
+
+* **Sévérité** : gravité de la vulnérabilité.
+
+  * Faible : impact limité.
+  * Moyenne : impact réel mais nécessitant certaines conditions.
+  * Élevée : impact important sur la sécurité ou les données.
+  * Critique : exposition directe de données ou composant très sensible sans protection.
+
+* **Impact** : conséquence potentielle si le composant est exploité.
+
+* **Statut** :
+
+  * À corriger : nécessite une correction prioritaire.
+  * À surveiller : doit être contrôlé mais n’est pas forcément critique seul.
+  * Accepté : risque faible ou absence de vulnérabilité confirmée.
+  * Corrigé : correction appliquée et validée par un nouveau test.
+
+### Priorités de correction
+
+1. Corriger en priorité le Content Provider `TrackUserContentProvider`, car il est exporté sans permission de lecture ni d’écriture.
+2. Corriger les activités sensibles `DoTransfer`, `ViewStatement` et `ChangePassword`, car elles sont liées à des fonctionnalités critiques.
+3. Corriger le receiver `MyBroadCastReceiver`, car il peut être déclenché depuis l’extérieur.
+4. Désactiver `android:debuggable` et `android:allowBackup` pour un build de production.
+5. Maintenir l’absence de services exportés comme bonne pratique de sécurité.

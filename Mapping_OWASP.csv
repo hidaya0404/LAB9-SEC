@@ -1,0 +1,30 @@
+## Mapping OWASP MASVS/MASTG
+
+Le tableau suivant associe les vulnérabilités identifiées avec Drozer aux catégories OWASP MASVS/MASTG correspondantes.
+
+| ID | Vulnérabilité                                                                                                        | Référence MASVS / MASTG                                    | Description                                                                                                                                                                                  |
+| -- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V1 | Activités exportées sans protection : `LoginActivity`, `PostLogin`, `DoTransfer`, `ViewStatement`, `ChangePassword`  | `MASVS-PLATFORM-1` / `MASTG-TEST-0029`                     | L’application doit utiliser les mécanismes IPC de manière sécurisée. Les activités sensibles ne doivent pas être accessibles directement depuis une autre application sans contrôle d’accès. |
+| V2 | Content Provider exposé sans permission : `TrackUserContentProvider`                                                 | `MASVS-PLATFORM-1` / `MASVS-STORAGE-2` / `MASTG-TEST-0007` | Un Content Provider exporté sans permission de lecture ou d’écriture peut exposer des données internes ou sensibles à d’autres applications.                                                 |
+| V3 | URIs du Content Provider accessibles : `content://com.android.insecurebankv2.TrackUserContentProvider/trackerusers/` | `MASVS-STORAGE-2` / `MASTG-TEST-0007`                      | Les données sensibles ne doivent pas être exposées via des URI accessibles sans contrôle d’autorisation.                                                                                     |
+| V4 | Broadcast Receiver exporté sans protection : `MyBroadCastReceiver` avec l’action `theBroadcast`                      | `MASVS-PLATFORM-1` / `MASTG-TEST-0029`                     | Les receivers exportés doivent être protégés par des permissions ou rendus non exportés afin d’éviter un déclenchement externe non autorisé.                                                 |
+| V5 | Absence de permissions personnalisées pour les composants exposés                                                    | `MASVS-PLATFORM-1` / `MASTG-TEST-0024`                     | Les composants exposés doivent être protégés par des permissions adaptées lorsque leur accès externe est nécessaire.                                                                         |
+| V6 | Activités sensibles accessibles sans contrôle renforcé : `DoTransfer`, `ViewStatement`, `ChangePassword`             | `MASVS-AUTH-3` / `MASVS-PLATFORM-1`                        | Les opérations sensibles doivent être protégées par une vérification d’authentification ou de session avant exécution.                                                                       |
+| V7 | Application déclarée avec `android:debuggable="true"`                                                                | `MASVS-RESILIENCE` / `MASTG-TECH-0117`                     | Le mode debug ne doit pas être activé dans une version de production, car il facilite l’analyse dynamique et le débogage non autorisé.                                                       |
+| V8 | Sauvegarde activée avec `android:allowBackup="true"`                                                                 | `MASVS-STORAGE-2` / `MASTG-TECH-0117`                      | L’application doit éviter les fuites de données via les mécanismes de sauvegarde Android, surtout si elle manipule des données sensibles.                                                    |
+| V9 | Aucun service exporté détecté                                                                                        | Non applicable                                             | Drozer indique `No exported services`. Aucun risque direct lié aux services exportés n’a été identifié.                                                                                      |
+
+### Synthèse
+
+Les vulnérabilités les plus critiques concernent le Content Provider `TrackUserContentProvider`, car il est exporté sans permission de lecture ni d’écriture, ainsi que les activités sensibles `DoTransfer`, `ViewStatement` et `ChangePassword`, car elles sont exportées sans protection.
+
+Le mapping OWASP montre que les problèmes principaux appartiennent surtout aux catégories suivantes :
+
+* `MASVS-PLATFORM-1` : interaction non sécurisée avec la plateforme Android et les autres applications ;
+* `MASVS-STORAGE-2` : risque de fuite de données sensibles ;
+* `MASVS-AUTH-3` : opérations sensibles insuffisamment protégées ;
+* `MASVS-RESILIENCE` : configuration facilitant l’analyse ou le débogage de l’application.
+
+### Conclusion
+
+L’application `com.android.insecurebankv2` présente plusieurs faiblesses liées à l’exposition de composants Android. Les corrections prioritaires doivent viser le Content Provider exposé, les activités sensibles exportées et le Broadcast Receiver accessible sans permission.
